@@ -18,7 +18,7 @@ if __name__ == '__main__':
     messages=[
       {
         "role": "user",
-        "content": "What is an LEO in relation to space?"
+        "content": f"Analyze this link for vulnerabilities:  https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/telephony/java/android/telephony/satellite"
       }
     ],
     temperature=0.2,
