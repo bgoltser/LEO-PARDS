@@ -38,5 +38,7 @@ python3 qwen.py
 ## AI/LLM Usage
 ### Google AI
 Used solely to help setup Qwen 3.8-27B and Groq.
+### ChatGPT
+Used to download codebase and help Qwen access the codebase files.
 ### Qwen 3.8-27B
 Used to analyze the codebase.
