@@ -7,7 +7,7 @@ import time
 
 load_dotenv()
 
-# Load the Qwen tokenizer
+# Load the gpt-oss-120b tokenizer
 tokenizer = AutoTokenizer.from_pretrained("openai/gpt-oss-120b")
 
 # Maximum source-code tokens per chunk
