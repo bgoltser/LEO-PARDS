@@ -16,12 +16,12 @@ Add your Groq API Key into .env.
 
 Create a virtual environment.  
 ```
-python3 -m venv qwen-env
+python3 -m venv env
 ```
   
 Run the virtual environment.
 ```
-source qwen-env/bin/activate
+source env/bin/activate
 ```
 
 Install Dependencies.
