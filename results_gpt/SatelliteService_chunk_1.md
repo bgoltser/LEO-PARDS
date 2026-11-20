@@ -1,0 +1,12 @@
+# Security Analysis: satellite_codebase/satellite/stub/SatelliteService.java
+
+**Chunk:** 1
+
+---
+
+**Security review – `android.telephony.satellite.stub.SatelliteService`**  
+
+| # | Issue | Severity* | Description & Impact | Recommended Fix |
+|---|-------|-----------|----------------------|-----------------|
+| 1 | **Missing runtime permission check on bind** | **High** | The service is declared **exported** (it has an `<intent‑filter>`).  Any app that can send an `Intent` whose action equals `android.telephony.satellite.SatelliteService` will be able to bind to the service and obtain the `IBinder` returned by `new SatelliteImplBase(...).getBinder()`.  The code relies only on the manifest‑level requirement that the caller hold `android.permission.BIND_SATELLITE_SERVICE`, but **no runtime check** (`checkCallingPermission`, `enforceCallingPermission`, or UID validation) is performed.  If the permission is not a signature‑level permission on a device build, a malicious third‑party app could bind and invoke the satellite‑related AIDL methods, potentially: <ul><li>Triggering privileged radio‑hardware actions (e.g., turning the satellite modem on/off, sending/receiving data) without user consent.</li><li>Reading or modifying telephony state, which could be used for location tracking, denial‑of‑service, or data exfiltration.</li></ul> | • Add a **runtime permission enforcement** before returning the binder, e.g.: <br>`if (checkCallingPermission(android.Manifest.permission.BIND_SATELLITE_SERVICE) != PackageManager.PERMISSION_GRANTED) { Log.w(TAG, "Unauthorized bind attempt"); return null; }` <br>or use `enforceCallingPermission`. <br>• If the service should never be bound by third‑party apps, mark it **non‑exported** (`android:exported="false"`) and remove the intent‑filter, exposing it only to the framework via explicit binding. |
+| 2 | **Potential privilege escalation via `SatelliteImplBase` exposure** | **High** (depends on the implementation of `SatelliteImplBase`) | The binder that is handed to the caller is created directly from `new SatelliteImplBase(Runnable::run)`.  If `SatelliteImplBase` implements AIDL interfaces that perform privileged operations (e.g., controlling the satellite modem, accessing secure keys, or invoking hidden system APIs), exposing the raw binder
