@@ -1,12 +1,12 @@
 # virtual environment
 
+__pycache__/
+*.pyc
 qwen-env/
 .venv/
 env/
 venv/
 ENV/
-
-# env API KEY
 
 .env
 

@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "tle_source": "juliensimon/starlink-tle-latest",
+    "tle_epoch_utc": "2026-11-30T14:00:01Z",
+    "sim_start_utc": "2026-11-30T16:00:00Z",
+    "duration_minutes": 240.0,
+    "step_seconds": 10,
+    "min_elevation_deg": 12.0,
+    "hysteresis_deg": 3.0,
+    "session_seconds": 180,
+    "session_count": 200,
+    "seed": 487,
+    "pointing_budget_s": 60.0,
+    "baseline_hold_s": 0,
+    "mitigation_hold_s": 30,
+    "demo_mode": true,
+    "emergency_mode": false
+  },
+  "observers": [
+    {
+      "observer": "umbc",
+      "latitude": 39.2557,
+      "longitude": -76.7111,
+      "session_count": 200,
+      "baseline_hold_s": 0,
+      "baseline_maintained": 200,
+      "baseline_maintained_rate": 1.0,
+      "mitigation_hold_s": 30,
+      "mitigation_maintained": 200,
+      "mitigation_maintained_rate": 1.0
+    }
+  ]
+}
