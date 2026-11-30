@@ -12,7 +12,7 @@ Replays the Starlink sky over UMBC and scores short sessions, where nothing is s
 | Step | What it is |
 | --- | --- |
 | Saved orbit listings | `data/tle_snapshot.txt`, 10,578 satellites, 29 Nov 2026 09:58 UTC |
-| Sky table over UMBC | `data/visibility.csv` |
+| Predicted sky table over UMBC | `data/visibility.csv` |
 | Pretend modem | Answers 0, 17, or 18, and never sends |
 | Session scores | `data/summary.json` and `data/session_results.csv` |
 
@@ -20,11 +20,11 @@ Replays the Starlink sky over UMBC and scores short sessions, where nothing is s
 | --- | --- |
 | Place | UMBC, 39.2557°N, 76.7111°W |
 | Window | 30 Nov 2026, 16:00–20:00 UTC |
-| Height cutoff | Under 12° is ignored |
+| Height cutoff | 12° |
 | Switch | Stays with the current satellite unless another is at least 3° higher |
-| Sessions | 200 sessions of 3 minutes, same starts both times |
+| Sessions | 200 sessions of 3 minutes |
 | Passes | Once with no wait, once with a 30 second wait |
-| Search budget | 60 seconds, a placeholder in `POINTING_BUDGET_S` |
+| Search restriction | 60 seconds |
 
 | Sky | Code | Meaning |
 | --- | --- | --- |
@@ -32,6 +32,15 @@ Replays the Starlink sky over UMBC and scores short sessions, where nothing is s
 | Still looking, under 60 s | 0 | Keep looking |
 | Looked past 60 s | 17 | Gave up |
 | Had one, then dark too long | 18 | Lost the link |
+
+## The Python files
+
+| File | What it does |
+| --- | --- |
+| `dataset_analysis.py` | Turns the saved orbit listings into the UMBC sky table |
+| `sim/modem.py` | Returns 0, 17, or 18 from that sky, and never sends |
+| `sim/sessions.py` | Scores 200 short sessions, once with no wait and once with 30 seconds |
+| `sim/run_mock.py` | Runs the sky and the scores, and writes `summary.json` |
 
 ## Run
 
