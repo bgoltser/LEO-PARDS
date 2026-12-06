@@ -44,6 +44,7 @@ pip install -r requirements.txt
 python3 qwen.py
 
 ## Problems
+Occasionally GPT-OSS would give no response for certain chunks.
 
 ## AI/LLM Usage
 ### Google AI

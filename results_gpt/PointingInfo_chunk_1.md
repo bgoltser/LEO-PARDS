@@ -1,0 +1,12 @@
+# Security Analysis: satellite_codebase/satellite/PointingInfo.java
+
+**Chunk:** 1
+
+---
+
+**Security Review – `android.telephony.satellite.PointingInfo`**
+
+| # | Vulnerability | Severity* | Description & Impact | Recommended Fix |
+|---|---------------|-----------|----------------------|-----------------|
+| 1 | **Missing range validation on input data** (constructor & `readFromParcel`) | **Medium‑High** (depends on how the values are later used – e.g., to drive a satellite antenna) | The class is a simple POJO that stores *azimuth* (‑180° … 180°) and *elevation* (‑90° … 90°). The public constructor and the `readFromParcel()` method accept any `float` without checking that the values fall inside the documented ranges. A malicious caller (or a compromised app that can obtain a reference to the class through the System API) can therefore create a `PointingInfo` instance with out‑of‑range values such as `Float.NaN`, `Float.POSITIVE_INFINITY`, or extreme numbers. If downstream native or hardware‑control code trusts these numbers, it may: <ul><li>Trigger undefined behaviour in the satellite modem driver (e.g., divide‑by‑zero, buffer overflow in native code that expects a limited range).</li><li>Cause the antenna to be driven to illegal positions, potentially damaging hardware.</li><li>Lead to crashes that can be leveraged for a denial‑of‑service (DoS) attack.</li></ul> | • Add **explicit range checks** in the public constructor and in `readFromParcel()`. <br>• Throw `IllegalArgumentException` (or a custom exception) if the supplied value is outside the allowed range **or** is `NaN/Infinite`. <br>• Document the contract clearly and keep the `@FloatRange` annotation as a secondary hint, not the only enforcement. |
+| 2 | **Parcelable deserialization without integrity checks** | **Medium** | `Parcelable` objects cross process boundaries. An attacker that can send a crafted `Parcel` (e.g., via a malicious system‑API consumer) can cause the `PointingInfo` instance to be populated with arbitrary floats. Because the class does not verify the data after `readFromParcel()`, the same problems described in #1 apply. In addition, the lack of a version field makes future extensions fragile – a malformed parcel could cause `readFloat()` to read past the intended data, potentially leading to `BadParcelableException` and a crash. | • Add a **version field** (e
