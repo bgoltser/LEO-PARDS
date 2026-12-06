@@ -1,17 +1,14 @@
 # Simulated Satellite Coverage over UMBC
 
-Replays the Starlink sky over UMBC and scores short sessions, where nothing is sent and emergency mode is not enabled.
+This project uses saved Starlink orbit data to estimate which satellites are visible over UMBC
 
-| Point | Why it matters |
-| --- | --- |
-| The session is how a phone reaches help | A satellite session is what a phone falls back to when there is no cell tower. If that session drops, the request for help drops with it. |
-| A live test would be a real emergency | Trying this on a handset means placing a real satellite session. This simulation evaluates this in a lab setting |
-| The orbit data is public | The elevation rule picks a candidate from the public orbit listings, so switch times come from the model |
-| The mock uses Android result codes | The model uses the Android code values 0, 17, and 18 to record its own decisions |
+We replay 200 mock sessions to see what happens when coverage drops during a modeled switch
+
+The mock modem uses Android result codes and runs offline
 
 | Step | What it is |
 | --- | --- |
-| Saved orbit listings | `data/tle_snapshot.txt`, 10,578 satellites, 29 Nov 2026 09:58 UTC |
+| Saved orbit listings | `data/tle_snapshot.txt`, 10,576 orbit entries, saved November 30th, 2026 at 18:46:29 UTC |
 | Predicted sky table over UMBC | `data/visibility.csv` |
 | Pretend modem | Answers 0, 17, or 18, and never sends |
 | Session scores | `data/summary.json` and `data/session_results.csv` |
@@ -19,9 +16,9 @@ Replays the Starlink sky over UMBC and scores short sessions, where nothing is s
 | Setting | Value |
 | --- | --- |
 | Place | UMBC, 39.2557°N, 76.7111°W |
-| Window | 30 Nov 2026, 16:00–20:00 UTC |
-| Height cutoff | 12° |
-| Switch | Stays with the current satellite unless another is at least 3° higher |
+| Window | Nov 30 2026, 16:00–20:00 UTC |
+| Elevation cutoff | 12° above the horizon |
+| Switch | Picks the highest visible satellite when the current one falls below 12°, or when a visible candidate is at least 3° higher |
 | Sessions | 200 sessions of 3 minutes |
 | Passes | Once with no wait, once with a 30 second wait |
 | Search restriction | 60 seconds |
@@ -42,15 +39,16 @@ Replays the Starlink sky over UMBC and scores short sessions, where nothing is s
 | `sim/sessions.py` | Scores 200 short sessions, once with no wait and once with 30 seconds |
 | `sim/run_mock.py` | Runs the sky and the scores, and writes `summary.json` |
 | `sim/gap_demo.py` | Replays one modeled switch with a 20-second gap and prints both sets of results as JSON |
+| `sim/gap_demo_sweep.py` | Repeats the gap experiment at multiple modeled switches with five gap durations |
 
-## Run Basic Simulation
+## Running Basic Simulation
 
 ```bash
 .venv/bin/python sim/run_mock.py
 .venv/bin/python sim/run_mock.py --refresh
 ```
 
-## Run Simulation w/ 20-second Coverage Gap
+## Running Simulation w/ 20-second Coverage Gap
 
 Use [`sim/gap_demo.py`](gap_demo.py) to test a brief loss of coverage at one modeled switch
 
@@ -78,3 +76,31 @@ The zero-second policy drops that session on the first down sample and the 30-se
 To use a custom CSV, pass `--trace PATH` with regularly spaced timestamps that include a timezone offset
 
 The experiment measures mock session continuity during an assumed gap
+
+## Running Simulation w/ Coverage Sweep
+
+From the repository root, run
+
+```bash
+.venv/bin/python -m sim.gap_demo_sweep
+```
+
+The sweep tries gaps of 0, 10, 20, 30, and 40 seconds with both grace periods
+
+It uses the same session and switch pairs for each duration by requiring every session to start before the switch and include the 40-second recovery sample
+
+The 0-second gap is the control with the original coverage flags
+
+| Synthetic gap | Maintained with 0 s grace | Maintained with 30 s grace |
+| ---: | ---: | ---: |
+| 0 s | 1,095/1,095 | 1,095/1,095 |
+| 10 s | 0/1,095 | 1,095/1,095 |
+| 20 s | 0/1,095 | 1,095/1,095 |
+| 30 s | 0/1,095 | 1,095/1,095 |
+| 40 s | 0/1,095 | 0/1,095 |
+
+The saved trace gives **530 eligible switches** and **1,095 session-window pairs per duration**
+
+One pair means replaying one of the 200 session starts at one switch, so the same start can count at more than one switch
+
+The JSON reports the pair count and maintained counts for each grace period
