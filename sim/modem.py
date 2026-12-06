@@ -1,4 +1,4 @@
-SATELLITE_RESULT_SUCCESS = 0  # the send would have worked
+SATELLITE_RESULT_SUCCESS = 0  # the session can continue in this mock step
 SATELLITE_RESULT_NETWORK_TIMEOUT = 17  # the phone looked and gave up
 SATELLITE_RESULT_NOT_REACHABLE = 18  # had a satellite, then lost the sky
 
@@ -25,11 +25,12 @@ class StubModem:
         self.acquired = False
         self.wait_seconds = 0.0
 
-    # Returns 0 if it would have worked, 17 if the search gave up, 18 if the link was lost
+    # Return 0 to keep the session going, even if we are still waiting for coverage
+    # A 17 or 18 ends the session. The mock never sends a datagram
     def send_datagram(self, sky_up, gap_seconds, hold_seconds, step_seconds):
         if self.emergency_mode:
             raise RuntimeError("This mock refuses emergency mode. Use demo mode only.")
-        if sky_up:  # a satellite is high enough, so the search is over and the send works
+        if sky_up:  # a satellite is high enough, so the search is over
             self.acquired = True
             self.wait_seconds = 0.0
             return SATELLITE_RESULT_SUCCESS

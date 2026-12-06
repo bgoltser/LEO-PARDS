@@ -2,6 +2,16 @@
 
 ## Intro
 
+## Satellite coverage demo
+
+Run the offline replay from the repository root after installing the Python dependencies
+
+```bash
+python -m sim.gap_demo
+```
+
+See the [simulation guide](sim/simulation.md) for setup, the 20-second gap experiment, and how to read the results
+
 ## Setup
 
 ### Qwen 3.8-27B
