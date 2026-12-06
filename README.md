@@ -39,9 +39,16 @@ Install Dependencies.
 pip install -r requirements.txt
 ```
 
-## Run
-### Qwen 3.8-27B
-python3 qwen.py
+## Run the Android code analysis
+
+With the virtual environment active and the Groq API key set, run either model from the repository root
+
+| Model | Command | Saved analysis |
+| --- | --- | --- |
+| Qwen 3.8-27B | `python qwen.py` | [Qwen results](results_qwen/) |
+| GPT-OSS-120B | `python gpt-oss.py` | [GPT-OSS results](results_gpt/) |
+
+The saved outputs contain preliminary observations to check against the Android source
 
 ## Problems
 Occasionally GPT-OSS would give no response for certain chunks.
@@ -51,5 +58,5 @@ Occasionally GPT-OSS would give no response for certain chunks.
 Used solely to help setup Qwen 3.8-27B and Groq.
 ### ChatGPT
 Used to download the Android satellite codebase, help Qwen access its files, and assist with writing, testing, and documenting the demo.
-### Qwen 3.8-27B
-Used to analyze the codebase.
+### Qwen 3.8-27B and GPT-OSS-120B
+Used to analyze the Android satellite codebase
