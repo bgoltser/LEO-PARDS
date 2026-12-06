@@ -36,3 +36,7 @@ truststore==0.10.5
 typer==0.29.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
+skyfield
+numpy
+datasets
+sgp4

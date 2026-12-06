@@ -2,6 +2,16 @@
 
 ## Intro
 
+## Satellite Coverage Demo
+
+Run the offline replay from the repo root after installing the Python dependencies
+
+```bash
+python -m sim.gap_demo
+```
+
+See the [simulation guide](sim/simulation.md) for setup, the 20-second gap experiment, and how to read the results
+
 ## Setup
 
 ### Qwen 3.8-27B
@@ -16,12 +26,12 @@ Add your Groq API Key into .env.
 
 Create a virtual environment.  
 ```
-python3 -m venv env
+python3 -m venv qwen-env
 ```
   
 Run the virtual environment.
 ```
-source env/bin/activate
+source qwen-env/bin/activate
 ```
 
 Install Dependencies.
@@ -31,18 +41,7 @@ pip install -r requirements.txt
 
 ## Run
 ### Qwen 3.8-27B
-```
 python3 qwen.py
-```
-
-### GPT-OSS-120B
-```
-python3 gpt-oss.py
-```
-
-## Results
-
-All results are found in results_\{model_name}
 
 ## Problems
 Occasionally GPT-OSS would give no response for certain chunks.
@@ -51,6 +50,6 @@ Occasionally GPT-OSS would give no response for certain chunks.
 ### Google AI
 Used solely to help setup Qwen 3.8-27B and Groq.
 ### ChatGPT
-Used to download codebase and help Qwen access the codebase files.
-### Qwen 3.8-27B & GPT-OSS-120B
+Used to download the Android satellite codebase, help Qwen access its files, and assist with writing, testing, and documenting the demo.
+### Qwen 3.8-27B
 Used to analyze the codebase.
